@@ -1,7 +1,12 @@
 import bcrypt from "bcrypt";
 import { pool } from "../../config/db.js";
 import { AppError } from "../../utils/AppError.js";
-import type { SignupInput } from "./auth.validation.js";
+import type { LoginInput, SignupInput } from "./auth.validation.js";
+import jwt from "jsonwebtoken";
+import type { SignOptions } from "jsonwebtoken";
+
+
+import config from "../../config/env.js";
 
 export const signupUser = async (input: SignupInput) => {
 
@@ -30,4 +35,38 @@ export const signupUser = async (input: SignupInput) => {
     }
     throw err;
   }
+};
+
+
+export const loginUser = async (input: LoginInput) => {
+
+  const result = await pool.query(
+    "SELECT id, name, email, password, role FROM users WHERE email = $1",
+    [input.email]
+  );
+  const user = result.rows[0];
+
+
+  const isPasswordCorrect = user
+    ? await bcrypt.compare(input.password, user.password)
+    : false;
+
+  if (!user || !isPasswordCorrect) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  const token = jwt.sign({ id: user.id, role: user.role }, config.jwtSecret, {
+    expiresIn: config.jwtExpiresIn as SignOptions["expiresIn"],
+  });
+
+
+  return {
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+  };
 };
