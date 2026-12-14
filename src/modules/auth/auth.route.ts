@@ -4,6 +4,7 @@ import { loginSchema, signupSchema } from "./auth.validation.js";
 import { loginController, signupController } from "./auth.controller.js";
 
 
+
 const router = Router();
 
 router.post("/signup", validateBody(signupSchema), signupController);
