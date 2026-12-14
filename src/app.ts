@@ -2,6 +2,7 @@
 
 import express, { type Application, type Request, type Response } from "express";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware.js";
+import { authRouter } from "./modules/auth/auth.route.js";
 
 const app: Application = express();
 
@@ -12,6 +13,8 @@ app.get("/",(req:Request, res:Response)=>
 {
   res.send("This is root route")
 })
+
+app.use("/api/v1/auth", authRouter);
 
 
 
