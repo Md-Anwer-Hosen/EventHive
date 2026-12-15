@@ -5,7 +5,7 @@ import { AppError } from "../utils/AppError.js";
 
 type Role = "attendee" | "organizer";
 
-// গার্ড ১: token আসল কিনা দেখে
+
 export const authenticate = (req: Request, _res: Response, next: NextFunction): void => {
   const header = req.headers.authorization;
 
@@ -13,15 +13,17 @@ export const authenticate = (req: Request, _res: Response, next: NextFunction): 
     throw new AppError("Authentication token is missing", 401);
   }
 
-  // "Bearer abc123" অথবা শুধু "abc123", দুটোই চলবে
+
   const token = header.startsWith("Bearer ") ? header.slice(7) : header;
 
   let decoded: string | jwt.JwtPayload;
+
   try {
     decoded = jwt.verify(token, config.jwtSecret);
   } catch {
     throw new AppError("Invalid or expired token", 401);
   }
+
 
   if (
     typeof decoded === "string" ||
@@ -32,10 +34,11 @@ export const authenticate = (req: Request, _res: Response, next: NextFunction): 
   }
 
   req.user = { id: decoded.id, role: decoded.role };
+  
   next();
 };
 
-// গার্ড ২: role-এর অনুমতি আছে কিনা দেখে
+
 export const authorize =
   (...allowedRoles: Role[]) =>
   (req: Request, _res: Response, next: NextFunction): void => {
