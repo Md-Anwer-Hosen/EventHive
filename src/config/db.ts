@@ -1,11 +1,11 @@
-
-import {Pool} from "pg"
+import { Pool } from "pg";
 import config from "./env.js";
 
+export const pool = new Pool({ connectionString: config.connectionString });
 
-
-
-export const pool = new Pool({connectionString:config.connectionString })
+pool.on("error", (err) => {
+  console.error("Unexpected idle client error:", err.message);
+});
 
 export const initDb = async (): Promise<void> => {
   try {
@@ -54,16 +54,9 @@ export const initDb = async (): Promise<void> => {
       );
     `);
 
-
-
     console.log("Database connected & tables ready");
   } catch (error) {
     console.error("Database initialization failed:", error);
-    throw error; // server.ts  will catch the error 
+    throw error; // server.ts will catch the error
   }
-
-   console.log("Database Connected !!")
-
-
-
-}
+};

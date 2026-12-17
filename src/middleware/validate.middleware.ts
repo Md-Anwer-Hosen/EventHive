@@ -5,6 +5,7 @@ import { AppError } from "../utils/AppError.js";
 export const validateBody =
   (schema: ZodType) =>
   (req: Request, _res: Response, next: NextFunction): void => {
+    
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
